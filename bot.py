@@ -594,7 +594,7 @@ async def main():
         p = await db_get_patient(tg_user_id)
         if not p:
             await message.answer(
-                f"❌ Пользователь `{tg_user_id}` не найден в базе.",
+                f"❌ Пользователь `{tg_user_id}` не найден в базе!",
                 parse_mode="Markdown"
             )
             return
