@@ -452,6 +452,7 @@ async def cleanup_old_patients(bot: Bot, scheduler: AsyncIOScheduler):
 
     # 2) list for removing jobs
     to_delete = await db_get_marked_for_delete()
+    deleted_names = [p["fio"] for p in to_delete]
 
     # 3) remove jobs in current scheduler (if exist)
     for p in to_delete:
@@ -468,13 +469,20 @@ async def cleanup_old_patients(bot: Bot, scheduler: AsyncIOScheduler):
 
     # 5) notify admin if something happened
     if marked_count or deleted_count:
-        await bot.send_message(
-            ADMIN_ID,
-            "🧹 Очистка базы выполнена\n\n"
-            f"Помечено на удаление: {marked_count}\n"
-            f"Удалено: {deleted_count}\n"
-            f"(правило: delete через {DAYS_TILL_DELETE} дней от start_date, очистка раз в {CLEANUP_EVERY_DAYS} дней)"
-        )
+           if deleted_names:
+               names_block = "\n".join(f"• {name}" for name in deleted_names)
+           else:
+               names_block = "—"
+
+           await bot.send_message(
+               ADMIN_ID,
+               "🧹 Очистка базы выполнена\n\n"
+               f"Помечено на удаление: {marked_count}\n"
+               f"Удалено: {deleted_count}\n\n"
+               "ФИО удалённых пациентов:\n"
+               f"{names_block}\n\n"
+               f"(правило: delete через {DAYS_TILL_DELETE} дней от start_date, очистка раз в {CLEANUP_EVERY_DAYS} дней)"
+           )
 
 # -------------------- Main --------------------
 async def main():
